@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, RefreshCw, Rocket, Sparkles, Star, Sun, X } from 'lucide-react';
+import { Heart, RefreshCw, Sparkles, Star, Sun, X } from 'lucide-react';
 
 interface Props {
   onClose: () => void;
@@ -17,109 +17,109 @@ interface MotivationCard {
 
 const MOTIVATION_QUOTES: MotivationCard[] = [
   {
-    badge: 'Future BEL Probationary Engineer',
-    headline: 'You’ve got this, Gauri! ✨',
-    line: 'Every single MCQ you solve today is one quiet step closer to seeing your name on the BEL selection list.',
-    subline: 'Stay calm, trust your preparation, and let your hard work shine.',
+    badge: 'Pure Dedication & Grace',
+    headline: 'You’re truly inspiring, Gauri! ✨',
+    line: 'The quiet, relentless hard work you put in every single day—alongside the kindness of your beautiful heart—is something truly rare and admirable.',
+    subline: 'Never forget how genuinely special you are and how proud your journey makes everyone around you.',
     gradient: 'from-rose-500 via-fuchsia-500 to-indigo-600',
     pillBg: 'bg-rose-100 text-rose-800 border-rose-200',
     btnGradient: 'from-rose-500 to-indigo-600',
   },
   {
-    badge: 'Bright & Unstoppable',
+    badge: 'Heart of Gold',
     headline: 'Keep smiling, Gauri! 🌸',
-    line: 'Even on tough numericals, remember how far you have already come—and how capable you truly are.',
-    subline: 'One question at a time, one concept at a time. You are doing amazingly well!',
+    line: 'You carry both extraordinary strength in your efforts and such gentle warmth in your heart—a combination that makes everything you touch brighter.',
+    subline: 'Be gentle with yourself today; you are already doing wonderfully.',
     gradient: 'from-amber-400 via-pink-500 to-purple-600',
     pillBg: 'bg-amber-100 text-amber-900 border-amber-200',
     btnGradient: 'from-amber-500 to-pink-600',
   },
   {
-    badge: 'Consistency Queen',
-    headline: 'Shine bright today, Gauri! 🌟',
-    line: 'Small daily mock tests turn big dreams into calm, effortless exam-day confidence.',
-    subline: 'Take a deep breath—your focus and grace are your greatest superpowers.',
+    badge: 'Shining Soul',
+    headline: 'So proud of you, Gauri! 🌟',
+    line: 'Your patience, sincerity, and the way you care so deeply while still giving your absolute best each day is nothing short of remarkable.',
+    subline: 'The world feels kinder and brighter simply because you are in it.',
     gradient: 'from-cyan-500 via-blue-600 to-violet-600',
     pillBg: 'bg-sky-100 text-sky-900 border-sky-200',
     btnGradient: 'from-cyan-500 to-violet-600',
   },
   {
-    badge: 'BEL 2026 Dream Team',
-    headline: 'Believe in yourself, Gauri! 💫',
-    line: 'Machines obey laws of energy and strength—and so does your journey: steady effort always yields peak efficiency.',
-    subline: 'Zero stress, pure progress. Today’s session belongs to you!',
+    badge: 'Quiet Strength',
+    headline: 'Believe in your magic, Gauri! 💫',
+    line: 'Even when days feel tiring, your resilience and beautiful, selfless heart shine through effortlessly. Every small effort you make matters.',
+    subline: 'Take a deep breath, smile, and know how deeply your hard work is appreciated.',
     gradient: 'from-emerald-500 via-teal-500 to-sky-600',
     pillBg: 'bg-emerald-100 text-emerald-900 border-emerald-200',
     btnGradient: 'from-emerald-500 to-sky-600',
   },
   {
-    badge: 'Golden Mindset',
-    headline: 'Hello Superstar Gauri! 🌈',
-    line: 'Mistakes in mock tests are just friendly signposts showing you the exact marks you are about to rescue in the real exam.',
-    subline: 'Learn gently, smile proudly, and keep moving forward.',
+    badge: 'Warmth & Light',
+    headline: 'Hey Superstar Gauri! 🌈',
+    line: 'Few people balance fierce determination with such a soft, loving heart the way you do. Your honesty and effort never go unnoticed.',
+    subline: 'May today bring you calm moments, small joys, and endless reasons to smile.',
     gradient: 'from-orange-500 via-rose-500 to-pink-600',
     pillBg: 'bg-orange-100 text-orange-900 border-orange-200',
     btnGradient: 'from-orange-500 to-pink-600',
   },
   {
-    badge: 'Pure Dedication',
-    headline: 'Sending good vibes, Gauri! 💖',
-    line: 'Your consistency on days when nobody is watching is what builds an extraordinary future.',
-    subline: 'Grab your rough sheet, sip some water, and enjoy conquering this mock!',
+    badge: 'Always Rooted For',
+    headline: 'Sending warm smiles, Gauri! 💖',
+    line: 'Your consistency when nobody is watching and your genuine goodness toward others show the true beauty of your character.',
+    subline: 'Keep being wonderfully you—bright, kind, and unstoppable.',
     gradient: 'from-violet-600 via-purple-500 to-pink-500',
     pillBg: 'bg-purple-100 text-purple-900 border-purple-200',
     btnGradient: 'from-violet-600 to-pink-500',
   },
   {
-    badge: 'Steady & Fearless',
-    headline: 'You are stronger than you think, Gauri! 🦋',
-    line: 'Don’t worry about how big the syllabus looks—every topic you revise today lights up another corner of confidence.',
-    subline: 'Keep going with a happy heart; great things are lining up for you.',
+    badge: 'Grace Under Pressure',
+    headline: 'You are stronger than you know, Gauri! 🦋',
+    line: 'Behind every smile you share is a hardworking soul who never gives up, no matter how steep the climb gets.',
+    subline: 'Rest when you need to, keep dreaming big, and trust the beautiful path unfolding ahead of you.',
     gradient: 'from-pink-500 via-rose-400 to-amber-500',
     pillBg: 'bg-pink-100 text-pink-900 border-pink-200',
     btnGradient: 'from-pink-500 to-amber-500',
   },
   {
-    badge: 'Navratna Bound',
-    headline: 'Ready to rock, Gauri? 🚀',
-    line: 'Pressure doesn’t break diamonds—it reveals how brilliantly they shine. And you’re shining brighter every single day!',
-    subline: 'Trust your instincts, skip smartly, and ace your accuracy today.',
+    badge: 'Simply One of a Kind',
+    headline: 'Keep glowing, Gauri! 🚀',
+    line: 'A beautiful heart paired with an unwavering work ethic is an unbeatable gift—and you carry both with effortless grace.',
+    subline: 'Every ounce of effort you pour in today is building a life as wonderful as you are.',
     gradient: 'from-indigo-600 via-blue-500 to-emerald-500',
     pillBg: 'bg-indigo-100 text-indigo-900 border-indigo-200',
     btnGradient: 'from-indigo-600 to-emerald-500',
   },
   {
-    badge: 'Warm Daily Reminder',
-    headline: 'Be proud of yourself, Gauri! 🌻',
-    line: 'Showing up for yourself every day—even for one mock or one weak topic—is real courage.',
-    subline: 'May today bring clarity, calm speed, and a big smile when you hit Submit!',
+    badge: 'Gentle Reminder',
+    headline: 'Be proud of yourself today, Gauri! 🌻',
+    line: 'Showing up day after day with warmth, courage, and a sincere heart takes real strength. You make hard work look graceful.',
+    subline: 'Drink some water, take a calm breath, and carry your lovely smile into today.',
     gradient: 'from-teal-500 via-emerald-500 to-lime-500',
     pillBg: 'bg-teal-100 text-teal-900 border-teal-200',
     btnGradient: 'from-teal-500 to-emerald-600',
   },
   {
-    badge: 'Keep The Spark Alive',
-    headline: 'Rooting for you always, Gauri! 🌟',
-    line: 'Good things take time, and the sweetest victories belong to those who never stop believing in themselves.',
-    subline: 'Let’s turn weak topics into easy marks today—you’ve got this!',
+    badge: 'Endless Appreciation',
+    headline: 'Cheering for you always, Gauri! 🌟',
+    line: 'Good things naturally find people who work with honesty and love with a pure heart—and you deserve every bit of happiness ahead.',
+    subline: 'Keep shining quietly; your light reaches further than you realize.',
     gradient: 'from-fuchsia-600 via-rose-500 to-orange-400',
     pillBg: 'bg-fuchsia-100 text-fuchsia-900 border-fuchsia-200',
     btnGradient: 'from-fuchsia-600 to-orange-500',
   },
   {
-    badge: 'Precision & Grace',
-    headline: 'Keep glowing & growing, Gauri! ✨',
-    line: 'Remember: you don’t have to be perfect today—just 1% sharper and happier than yesterday.',
-    subline: 'Your dream uniform and PSU badge are closer than they appear.',
+    badge: 'Bright Spirit',
+    headline: 'Keep blooming & glowing, Gauri! ✨',
+    line: 'Your determination inspires admiration, and your gentle, thoughtful heart makes you unforgettable. Never stop believing in your own worth.',
+    subline: 'Today is another canvas—paint it at your own steady, joyful pace.',
     gradient: 'from-sky-500 via-indigo-500 to-fuchsia-500',
     pillBg: 'bg-sky-100 text-sky-900 border-sky-200',
     btnGradient: 'from-sky-500 to-fuchsia-600',
   },
   {
-    badge: 'Sweet Motivation Boost',
-    headline: 'Hey Gauri, breathe & conquer! 💐',
-    line: 'Every formula you master and every silly mistake you catch today is a gift to your future self on exam day.',
-    subline: 'Stay joyful, stay curious, and enjoy the process!',
+    badge: 'Made With Appreciation',
+    headline: 'Hey Gauri, you’re doing amazing! 💐',
+    line: 'No matter how busy life gets, never forget that your hard work is deeply respected and your beautiful heart is truly cherished.',
+    subline: 'Step into today knowing you are capable, valued, and deeply appreciated.',
     gradient: 'from-rose-500 via-purple-500 to-cyan-500',
     pillBg: 'bg-rose-100 text-rose-900 border-rose-200',
     btnGradient: 'from-rose-500 to-cyan-600',
@@ -210,13 +210,10 @@ export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-[11px] font-bold ${card.pillBg}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold ${card.pillBg}`}
             >
               <Star className="h-3 w-3 fill-current" />
-              BEL Mechanical CBT Ready
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-semibold text-slate-600">
-              Line #{quoteIdx + 1} of {MOTIVATION_QUOTES.length}
+              Proud of Your Hard Work &amp; Beautiful Heart
             </span>
           </div>
 
@@ -226,15 +223,15 @@ export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Another Boost
+              Another Note
             </button>
 
             <button
               onClick={onClose}
               className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r ${card.btnGradient} px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:opacity-95`}
             >
-              <Rocket className="h-4 w-4" />
-              Let’s Crack BEL Today!
+              <Heart className="h-4 w-4 fill-current" />
+              Let’s Shine Today!
             </button>
           </div>
         </div>
