@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ExamSimulator } from './components/ExamSimulator';
+import { GauriWelcomeModal } from './components/GauriWelcomeModal';
 import { PaperImporterModal } from './components/PaperImporterModal';
 import { QuestionBankViewer } from './components/QuestionBankViewer';
 import { ResultDashboard } from './components/ResultDashboard';
@@ -32,9 +33,10 @@ type ViewMode =
   | { type: 'result'; test: MockTest; result: ExamResult };
 
 export function App() {
-  const [candidateName, setCandidateName] = useState<string>(
-    () => localStorage.getItem(STORAGE_CANDIDATE) || 'BEL Aspirant'
-  );
+  const [candidateName, setCandidateName] = useState<string>(() => {
+    const saved = localStorage.getItem(STORAGE_CANDIDATE);
+    return saved && saved !== 'BEL Aspirant' ? saved : 'Gauri';
+  });
   const [customTests, setCustomTests] = useState<MockTest[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_CUSTOM_TESTS);
@@ -54,6 +56,7 @@ export function App() {
 
   const [shufflePracticeOptions, setShufflePracticeOptions] = useState<boolean>(true);
   const [showImporter, setShowImporter] = useState<boolean>(false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
   const [view, setView] = useState<ViewMode>({ type: 'home' });
 
   useEffect(() => {
@@ -158,6 +161,14 @@ export function App() {
                 className="w-32 bg-transparent font-bold text-white placeholder-sky-300 focus:outline-none border-b border-white/30"
               />
             </div>
+
+            <button
+              onClick={() => setShowWelcomeModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-amber-500 px-3 py-2 text-xs font-bold text-white shadow hover:opacity-95"
+            >
+              <Sparkles className="h-4 w-4" />
+              Daily Boost
+            </button>
 
             <button
               onClick={() => setShowImporter(true)}
@@ -403,6 +414,10 @@ export function App() {
           onClose={() => setShowImporter(false)}
           onImportTest={handleImportTest}
         />
+      )}
+
+      {showWelcomeModal && (
+        <GauriWelcomeModal onClose={() => setShowWelcomeModal(false)} />
       )}
     </div>
   );
