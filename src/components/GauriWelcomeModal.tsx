@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, RefreshCw, Sparkles, Star, Sun, X } from 'lucide-react';
+import { Heart, Sparkles, Star, Sun, X } from 'lucide-react';
 
 interface Props {
   onClose: () => void;
@@ -145,16 +145,9 @@ function getTimeGreeting(): string {
 }
 
 export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
-  const [quoteIdx, setQuoteIdx] = useState<number>(() => pickInitialIndex());
+  const [quoteIdx] = useState<number>(() => pickInitialIndex());
   const greeting = useMemo(() => getTimeGreeting(), []);
   const card = MOTIVATION_QUOTES[quoteIdx];
-
-  const cycleQuote = () => {
-    const candidates = MOTIVATION_QUOTES.map((_, i) => i).filter((i) => i !== quoteIdx);
-    const next = candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
-    localStorage.setItem(LAST_QUOTE_KEY, String(next));
-    setQuoteIdx(next);
-  };
 
   return (
     <div
@@ -217,15 +210,7 @@ export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
             </span>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              onClick={cycleQuote}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Another Note
-            </button>
-
+          <div className="mt-6 flex justify-center">
             <button
               onClick={onClose}
               className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r ${card.btnGradient} px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:opacity-95`}
