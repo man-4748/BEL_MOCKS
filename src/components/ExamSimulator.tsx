@@ -7,6 +7,7 @@ import {
   FileText,
   Flag,
   HelpCircle,
+  LayoutGrid,
   RotateCcw,
   Save,
   Send,
@@ -71,6 +72,7 @@ export const ExamSimulator: React.FC<Props> = ({
   const [showInstructions, setShowInstructions] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showTopicHint, setShowTopicHint] = useState(false);
+  const [showMobilePalette, setShowMobilePalette] = useState(false);
 
   const sectionQuestionsMap = useMemo(() => {
     const map = new Map<SectionId, Question[]>();
@@ -285,61 +287,78 @@ export const ExamSimulator: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex h-screen flex-col bg-slate-100 select-none">
+    <div className="flex min-h-screen flex-col bg-slate-100 select-none lg:h-screen lg:overflow-hidden">
       {/* Top TCS iON Official Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-[#1c3d6e] px-4 py-2 text-white shadow">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded bg-white font-black text-[#1c3d6e] text-xs tracking-tight">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-2 bg-[#1c3d6e] px-3 py-2 text-white shadow sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-white font-black text-[#1c3d6e] text-xs tracking-tight sm:h-9 sm:w-9">
             BEL
           </div>
-          <div>
-            <div className="text-sm font-bold leading-tight sm:text-base">{test.title}</div>
-            <div className="text-[11px] text-sky-200">
+          <div className="min-w-0">
+            <div className="truncate text-xs font-bold leading-tight sm:text-base">{test.title}</div>
+            <div className="hidden text-[11px] text-sky-200 sm:block">
               Bharat Electronics Limited • Probationary Engineer (Mechanical) CBT
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           <button
             onClick={() => setShowCalculator((c) => !c)}
-            className="inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2.5 py-1.5 text-xs font-semibold hover:bg-sky-600"
+            className="inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2 py-1.5 text-xs font-semibold hover:bg-sky-600 sm:px-2.5"
             title="Scientific Calculator"
           >
             <Calculator className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Calculator</span>
+            <span className="hidden md:inline">Calculator</span>
           </button>
 
           <button
             onClick={() => setShowQuestionPaper(true)}
-            className="inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2.5 py-1.5 text-xs font-semibold hover:bg-sky-600"
+            className="inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2 py-1.5 text-xs font-semibold hover:bg-sky-600 sm:px-2.5"
+            title="Full Question Paper"
           >
             <FileText className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Question Paper</span>
+            <span className="hidden md:inline">Question Paper</span>
           </button>
 
           <button
             onClick={() => setShowInstructions(true)}
-            className="inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2.5 py-1.5 text-xs font-semibold hover:bg-sky-600"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded bg-sky-700/80 px-2.5 py-1.5 text-xs font-semibold hover:bg-sky-600"
           >
             <HelpCircle className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Instructions</span>
+            <span className="hidden md:inline">Instructions</span>
+          </button>
+
+          <button
+            onClick={() => setShowMobilePalette(true)}
+            className="inline-flex items-center gap-1 rounded bg-amber-500 px-2.5 py-1.5 text-xs font-bold text-slate-950 hover:bg-amber-400 lg:hidden"
+          >
+            <LayoutGrid className="h-3.5 w-3.5" />
+            <span>Palette</span>
           </button>
 
           <div
-            className={`flex items-center gap-2 rounded-md px-3 py-1.5 font-mono text-sm font-bold shadow-inner ${
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-xs font-bold shadow-inner sm:text-sm ${
               isLowTime
                 ? 'bg-rose-600 text-white animate-pulse'
                 : 'bg-slate-900 text-amber-300'
             }`}
           >
-            <Clock className="h-4 w-4" />
-            <span>Time Left: {formatHHMMSS(remainingSeconds)}</span>
+            <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span>{formatHHMMSS(remainingSeconds)}</span>
           </div>
 
           <button
+            onClick={() => setShowSubmitModal(true)}
+            className="inline-flex items-center gap-1 rounded bg-emerald-600 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 lg:hidden"
+          >
+            <Send className="h-3 w-3" />
+            Submit
+          </button>
+
+          <button
             onClick={onExit}
-            className="rounded border border-white/30 px-2.5 py-1 text-xs font-medium text-sky-100 hover:bg-white/10"
+            className="rounded border border-white/30 px-2 py-1 text-xs font-medium text-sky-100 hover:bg-white/10 sm:px-2.5"
           >
             Exit
           </button>
@@ -347,9 +366,9 @@ export const ExamSimulator: React.FC<Props> = ({
       </header>
 
       {/* Section Tabs Bar */}
-      <div className="flex flex-wrap items-center justify-between border-b border-slate-300 bg-slate-200 px-3 py-1.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-xs font-bold uppercase tracking-wider text-slate-600">
+      <div className="flex flex-col gap-1.5 border-b border-slate-300 bg-slate-200 px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="tcs-scroll flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          <span className="mr-1 shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-600 sm:text-xs">
             Sections:
           </span>
           {test.sections.map((sec) => {
@@ -362,15 +381,16 @@ export const ExamSimulator: React.FC<Props> = ({
               <button
                 key={sec.id}
                 onClick={() => navigateTo(sec.id, 0)}
-                className={`flex items-center gap-2 rounded-t-md border px-3 py-1.5 text-xs font-bold transition sm:text-sm ${
+                className={`flex shrink-0 items-center gap-1.5 rounded-t-md border px-2.5 py-1.5 text-xs font-bold transition sm:gap-2 sm:px-3 sm:text-sm ${
                   isActive
                     ? 'border-blue-700 bg-blue-700 text-white shadow-sm'
                     : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
-                <span>{sec.name}</span>
+                <span className="sm:hidden">{sec.shortName}</span>
+                <span className="hidden sm:inline">{sec.name}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] sm:text-[11px] ${
                     isActive ? 'bg-blue-900 text-sky-100' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -381,7 +401,7 @@ export const ExamSimulator: React.FC<Props> = ({
           })}
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-slate-700 mt-1 sm:mt-0">
+        <div className="flex items-center justify-between gap-3 text-xs text-slate-700 sm:justify-end">
           <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium">
             <input
               type="checkbox"
@@ -398,12 +418,12 @@ export const ExamSimulator: React.FC<Props> = ({
       </div>
 
       {/* Main Split Body */}
-      <div className="flex flex-1 overflow-hidden flex-col lg:flex-row">
+      <div className="flex flex-1 flex-col lg:min-h-0 lg:flex-row lg:overflow-hidden">
         {/* Left: Question Display + Action Bar */}
-        <div className="flex flex-1 flex-col overflow-hidden bg-white">
+        <div className="flex flex-1 flex-col bg-white lg:min-h-0 lg:overflow-hidden">
           {/* Question Sub-header */}
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-2.5">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-bold text-slate-900">
                 Question No. {currentQuestion?.questionNumber ?? 1}
               </span>
@@ -413,14 +433,14 @@ export const ExamSimulator: React.FC<Props> = ({
                 </span>
               )}
             </div>
-            <div className="text-xs font-semibold text-slate-600">
-              Marks for correct: <span className="text-emerald-700">+{test.positiveMarks}</span> |
+            <div className="text-[11px] font-semibold text-slate-600 sm:text-xs">
+              Marks: <span className="text-emerald-700">+{test.positiveMarks}</span> |
               Negative: <span className="text-rose-700">-{test.negativeMarks}</span>
             </div>
           </div>
 
           {/* Question Stem & Options */}
-          <div className="tcs-scroll flex-1 overflow-y-auto p-6">
+          <div className="tcs-scroll flex-1 overflow-y-auto p-4 sm:p-6">
             {currentQuestion ? (
               <div className="mx-auto max-w-4xl">
                 <p className="whitespace-pre-line text-base font-medium leading-relaxed text-slate-900">
@@ -463,35 +483,37 @@ export const ExamSimulator: React.FC<Props> = ({
           </div>
 
           {/* Bottom TCS iON Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-3 py-2.5 shadow-sm sm:px-4 sm:py-3 lg:static lg:shadow-none">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handleMarkForReviewAndNext}
-                className="inline-flex items-center gap-1.5 rounded border border-purple-700 bg-purple-50 px-3 py-2 text-xs font-bold text-purple-800 hover:bg-purple-100 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded border border-purple-700 bg-purple-50 px-2.5 py-2 text-[11px] font-bold text-purple-800 hover:bg-purple-100 sm:gap-1.5 sm:px-3 sm:text-sm"
               >
                 <Flag className="h-3.5 w-3.5" />
-                Mark for Review &amp; Next
+                <span className="sm:hidden">Mark &amp; Next</span>
+                <span className="hidden sm:inline">Mark for Review &amp; Next</span>
               </button>
               <button
                 onClick={handleClearResponse}
-                className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-2 text-[11px] font-bold text-slate-700 hover:bg-slate-100 sm:gap-1.5 sm:px-3 sm:text-sm"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Clear Response
+                <span className="sm:hidden">Clear</span>
+                <span className="hidden sm:inline">Clear Response</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={handlePrevious}
-                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm"
               >
                 <ChevronLeft className="h-4 w-4" />
-                Previous
+                Prev
               </button>
               <button
                 onClick={handleSaveAndNext}
-                className="inline-flex items-center gap-1.5 rounded bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow hover:bg-emerald-700 sm:text-sm"
+                className="inline-flex items-center gap-1 rounded bg-emerald-600 px-3 py-2 text-xs font-bold text-white shadow hover:bg-emerald-700 sm:gap-1.5 sm:px-4 sm:text-sm"
               >
                 <Save className="h-3.5 w-3.5" />
                 Save &amp; Next
@@ -501,8 +523,8 @@ export const ExamSimulator: React.FC<Props> = ({
           </div>
         </div>
 
-        {/* Right: Candidate + Question Palette */}
-        <aside className="flex w-full flex-col border-t border-slate-300 bg-[#e9f0f7] lg:w-80 lg:border-l lg:border-t-0">
+        {/* Desktop Right Sidebar: Candidate + Question Palette */}
+        <aside className="hidden w-80 min-h-0 flex-col border-l border-slate-300 bg-[#e9f0f7] lg:flex">
           {/* Candidate Badge */}
           <div className="flex items-center gap-3 border-b border-slate-300 bg-white px-4 py-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-900 text-white">
@@ -558,7 +580,7 @@ export const ExamSimulator: React.FC<Props> = ({
           </div>
 
           {/* Palette Grid */}
-          <div className="tcs-scroll flex-1 overflow-y-auto p-3 max-h-56 lg:max-h-none">
+          <div className="tcs-scroll flex-1 overflow-y-auto p-3">
             <div className="grid grid-cols-5 gap-2">
               {activeSectionQuestions.map((q, idx) => {
                 const st = responses[q.id]?.status || 'not_visited';
@@ -594,6 +616,106 @@ export const ExamSimulator: React.FC<Props> = ({
           </div>
         </aside>
       </div>
+
+      {/* Mobile Question Palette Drawer */}
+      {showMobilePalette && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/60 lg:hidden"
+          onClick={() => setShowMobilePalette(false)}
+        >
+          <div
+            className="flex h-full w-80 max-w-[90vw] flex-col bg-[#e9f0f7] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-slate-300 bg-[#1c3d6e] px-4 py-3 text-white">
+              <div>
+                <div className="text-sm font-bold">{candidateName}</div>
+                <div className="text-[11px] text-sky-200">
+                  Answered: {overallCounts.answered + overallCounts.answeredMarked} /{' '}
+                  {test.questions.length}
+                </div>
+              </div>
+              <button
+                onClick={() => setShowMobilePalette(false)}
+                className="rounded p-1 hover:bg-white/15"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 border-b border-slate-300 bg-white p-3 text-[11px] font-semibold text-slate-700">
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-5 w-6 items-center justify-center rounded bg-emerald-600 text-white font-bold">
+                  {overallCounts.answered}
+                </span>
+                Answered
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-5 w-6 items-center justify-center rounded bg-rose-600 text-white font-bold">
+                  {overallCounts.notAnswered}
+                </span>
+                Not Answered
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-5 w-6 items-center justify-center rounded bg-slate-200 border border-slate-300 text-slate-800 font-bold">
+                  {overallCounts.notVisited}
+                </span>
+                Not Visited
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex h-5 w-6 items-center justify-center rounded-full bg-purple-700 text-white font-bold">
+                  {overallCounts.marked}
+                </span>
+                Marked
+              </div>
+            </div>
+
+            <div className="bg-[#336699] px-3 py-1.5 text-xs font-bold text-white">
+              {test.sections.find((s) => s.id === activeSection)?.name} — Tap Question
+            </div>
+
+            <div className="tcs-scroll flex-1 overflow-y-auto p-3">
+              <div className="grid grid-cols-5 gap-2">
+                {activeSectionQuestions.map((q, idx) => {
+                  const st = responses[q.id]?.status || 'not_visited';
+                  const isCur = idx === currentIndexInSection;
+                  return (
+                    <button
+                      key={q.id}
+                      onClick={() => {
+                        navigateTo(activeSection, idx);
+                        setShowMobilePalette(false);
+                      }}
+                      className={`h-9 border text-xs font-bold transition ${getPaletteClass(
+                        st,
+                        isCur
+                      )}`}
+                    >
+                      {q.questionNumber}
+                      {st === 'answered_marked' && (
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border border-white bg-emerald-400" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-slate-300 bg-white p-3">
+              <button
+                onClick={() => {
+                  setShowMobilePalette(false);
+                  setShowSubmitModal(true);
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1c3d6e] py-2.5 text-sm font-bold text-white shadow hover:bg-blue-900"
+              >
+                <Send className="h-4 w-4" />
+                Submit Exam
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Scientific Calculator */}
       {showCalculator && <ScientificCalculator onClose={() => setShowCalculator(false)} />}

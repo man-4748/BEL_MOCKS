@@ -163,14 +163,6 @@ export function App() {
             </div>
 
             <button
-              onClick={() => setShowWelcomeModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-amber-500 px-3 py-2 text-xs font-bold text-white shadow hover:opacity-95"
-            >
-              <Sparkles className="h-4 w-4" />
-              Daily Boost
-            </button>
-
-            <button
               onClick={() => setShowImporter(true)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-2 text-xs font-bold text-white shadow hover:bg-emerald-600"
             >
