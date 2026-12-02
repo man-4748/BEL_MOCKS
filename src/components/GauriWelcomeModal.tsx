@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Heart, Sparkles, Star, Sun, X } from 'lucide-react';
+import { Heart, Sun, X } from 'lucide-react';
 
 interface Props {
   onClose: () => void;
@@ -180,11 +180,6 @@ export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
           <h2 className="relative mt-2 text-2xl font-black tracking-tight sm:text-3xl drop-shadow-sm">
             {card.headline}
           </h2>
-
-          <div className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-amber-200" />
-            <span>{card.badge}</span>
-          </div>
         </div>
 
         {/* Floating Heart Icon Bridge */}
@@ -200,15 +195,6 @@ export const GauriWelcomeModal: React.FC<Props> = ({ onClose }) => {
             “{card.line}”
           </p>
           <p className="mt-2.5 text-xs font-medium text-slate-500 sm:text-sm">{card.subline}</p>
-
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[11px] font-bold ${card.pillBg}`}
-            >
-              <Star className="h-3 w-3 fill-current" />
-              Proud of Your Hard Work &amp; Beautiful Heart
-            </span>
-          </div>
 
           <div className="mt-6 flex justify-center">
             <button
