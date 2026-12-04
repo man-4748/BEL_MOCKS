@@ -1816,6 +1816,8 @@ export const internetMarathon01Test: MockTest = {
   title: 'BEL Mechanical Internet & YouTube Marathon Mock 01',
   subtitle: '125 Qs • Curated from BEL 2023–25 Memory PYQs, Testbook & YouTube Sessions',
   category: 'Internet & YT Marathon',
+  examYear: '2023–2025 Mix',
+  yearGroup: 'Practice Sets',
   durationMinutes: 120,
   positiveMarks: 1,
   negativeMarks: 0.25,

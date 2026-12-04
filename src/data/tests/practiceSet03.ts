@@ -1569,6 +1569,8 @@ export const practiceSet03Test: MockTest = {
   title: 'BEL Exam Practise Set 03 (TCS Pattern) — Full 3-Section CBT',
   subtitle: '125 Qs (12 Gen. Apt + 13 Reasoning + 100 Mechanical Set 03)',
   category: 'TCS Practice Set',
+  examYear: '2026 Pattern',
+  yearGroup: 'Practice Sets',
   durationMinutes: 120,
   positiveMarks: 1,
   negativeMarks: 0.25,

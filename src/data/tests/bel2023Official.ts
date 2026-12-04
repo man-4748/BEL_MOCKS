@@ -5,6 +5,8 @@ export const bel2023OfficialTest: MockTest = {
   title: 'BEL Probationary Engineer (Mechanical) — Official PYQ 2023',
   subtitle: '17 Dec 2023 • Shift 1 (12:30 PM – 2:30 PM) • iON Digital Zone',
   category: 'Official PYQ',
+  examYear: '2023',
+  yearGroup: '2023',
   examDate: '17/12/2023',
   durationMinutes: 120,
   positiveMarks: 1,

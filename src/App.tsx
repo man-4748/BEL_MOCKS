@@ -2,29 +2,64 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   BookOpen,
+  Calendar,
   Clock,
   FilePlus2,
   Gauge,
   History,
   Layers,
+  LogOut,
   Play,
   ShieldCheck,
   Sparkles,
   Trash2,
+  UserCheck,
 } from 'lucide-react';
+import { AuthScreen } from './components/AuthScreen';
 import { ExamSimulator } from './components/ExamSimulator';
 import { GauriWelcomeModal } from './components/GauriWelcomeModal';
 import { PaperImporterModal } from './components/PaperImporterModal';
 import { QuestionBankViewer } from './components/QuestionBankViewer';
 import { ResultDashboard } from './components/ResultDashboard';
 import { BUILTIN_TESTS } from './data/tests';
-import { ExamResult, MockTest, QuestionResponseState } from './types';
+import { AuthUser, ExamResult, MockTest, QuestionResponseState, YearGroup } from './types';
+import { getSavedSession, isGauriUser, saveSession } from './utils/auth';
 import { computePaperDifficulty10, evaluateExam } from './utils/examAnalytics';
 import { prepareTestForExam } from './utils/paperShuffle';
 
 const STORAGE_CUSTOM_TESTS = 'bel_mech_custom_tests_v1';
 const STORAGE_HISTORY = 'bel_mech_attempt_history_v1';
 const STORAGE_CANDIDATE = 'bel_mech_candidate_name_v1';
+
+const YEAR_TABS: ('All' | YearGroup)[] = [
+  'All',
+  '2025',
+  '2024',
+  '2023',
+  '2020–2022',
+  '2017–2019',
+  '2014–2016',
+  'Practice Sets',
+];
+
+function getUserHistoryKey(username: string): string {
+  return `${STORAGE_HISTORY}_${username.trim().toLowerCase()}`;
+}
+
+function loadHistoryForUser(username: string | null): ExamResult[] {
+  if (!username) return [];
+  try {
+    const perUser = localStorage.getItem(getUserHistoryKey(username));
+    if (perUser) return JSON.parse(perUser);
+    if (username.trim().toLowerCase() === 'gauri') {
+      const legacy = localStorage.getItem(STORAGE_HISTORY);
+      return legacy ? JSON.parse(legacy) : [];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
 
 type ViewMode =
   | { type: 'home' }
@@ -33,9 +68,12 @@ type ViewMode =
   | { type: 'result'; test: MockTest; result: ExamResult };
 
 export function App() {
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => getSavedSession());
   const [candidateName, setCandidateName] = useState<string>(() => {
+    const savedSession = getSavedSession();
+    if (savedSession) return savedSession.displayName;
     const saved = localStorage.getItem(STORAGE_CANDIDATE);
-    return saved && saved !== 'BEL Aspirant' ? saved : 'Gauri';
+    return saved && saved !== 'BEL Aspirant' ? saved : 'Aspirant';
   });
   const [customTests, setCustomTests] = useState<MockTest[]>(() => {
     try {
@@ -46,17 +84,16 @@ export function App() {
     }
   });
   const [history, setHistory] = useState<ExamResult[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_HISTORY);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
+    const savedSession = getSavedSession();
+    return loadHistoryForUser(savedSession?.username ?? null);
   });
 
+  const [selectedYearTab, setSelectedYearTab] = useState<'All' | YearGroup>('All');
   const [shufflePracticeOptions, setShufflePracticeOptions] = useState<boolean>(true);
   const [showImporter, setShowImporter] = useState<boolean>(false);
-  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(true);
+  const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() =>
+    isGauriUser(getSavedSession())
+  );
   const [view, setView] = useState<ViewMode>({ type: 'home' });
 
   useEffect(() => {
@@ -68,10 +105,45 @@ export function App() {
   }, [customTests]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_HISTORY, JSON.stringify(history));
-  }, [history]);
+    if (!currentUser) return;
+    localStorage.setItem(getUserHistoryKey(currentUser.username), JSON.stringify(history));
+  }, [history, currentUser]);
 
   const allTests = useMemo(() => [...BUILTIN_TESTS, ...customTests], [customTests]);
+
+  const yearCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: allTests.length };
+    for (const tab of YEAR_TABS) {
+      if (tab !== 'All') {
+        counts[tab] = allTests.filter((t) => t.yearGroup === tab).length;
+      }
+    }
+    return counts;
+  }, [allTests]);
+
+  const filteredTests = useMemo(
+    () =>
+      selectedYearTab === 'All'
+        ? allTests
+        : allTests.filter((t) => t.yearGroup === selectedYearTab),
+    [allTests, selectedYearTab]
+  );
+
+  const handleAuthenticated = (user: AuthUser) => {
+    saveSession(user);
+    setCurrentUser(user);
+    setCandidateName(user.displayName);
+    setHistory(loadHistoryForUser(user.username));
+    setShowWelcomeModal(isGauriUser(user));
+    setView({ type: 'home' });
+  };
+
+  const handleLogout = () => {
+    saveSession(null);
+    setCurrentUser(null);
+    setShowWelcomeModal(false);
+    setView({ type: 'home' });
+  };
 
   const startExam = (rawTest: MockTest) => {
     const shouldShuffle =
@@ -97,6 +169,10 @@ export function App() {
   const deleteCustomTest = (id: string) => {
     setCustomTests((prev) => prev.filter((t) => t.id !== id));
   };
+
+  if (!currentUser) {
+    return <AuthScreen onAuthenticated={handleAuthenticated} />;
+  }
 
   if (view.type === 'exam') {
     return (
@@ -151,14 +227,19 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-sky-100">
+              <UserCheck className="h-3.5 w-3.5 text-emerald-300" />
+              <span>@{currentUser.username}</span>
+            </div>
+
             <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1.5 text-xs">
               <span className="text-sky-200">Candidate:</span>
               <input
                 type="text"
                 value={candidateName}
                 onChange={(e) => setCandidateName(e.target.value)}
-                className="w-32 bg-transparent font-bold text-white placeholder-sky-300 focus:outline-none border-b border-white/30"
+                className="w-28 bg-transparent font-bold text-white placeholder-sky-300 focus:outline-none border-b border-white/30"
               />
             </div>
 
@@ -168,6 +249,15 @@ export function App() {
             >
               <FilePlus2 className="h-4 w-4" />
               Push New Paper
+            </button>
+
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"
+              title="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Logout
             </button>
           </div>
         </div>
@@ -212,27 +302,62 @@ export function App() {
 
         {/* Mock Tests Grid */}
         <section>
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
               <Layers className="h-5 w-5 text-blue-700" />
-              Available Full-Length Mock Papers &amp; PYQs ({allTests.length})
+              BEL Mechanical Year-Wise PYQs (2014–2025) &amp; Mocks ({filteredTests.length})
             </h2>
             <span className="text-xs font-medium text-slate-500">
-              {allTests.reduce((s, t) => s + t.questions.length, 0)} Total Verified Questions
+              {allTests.reduce((s, t) => s + t.questions.length, 0)} Total Questions Across{' '}
+              {allTests.length} Papers
             </span>
           </div>
 
+          <div className="mb-5 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 mr-1">
+              <Calendar className="h-4 w-4 text-blue-700" />
+              Filter by Year:
+            </span>
+            {YEAR_TABS.map((tab) => {
+              const count = yearCounts[tab] ?? 0;
+              if (tab !== 'All' && count === 0) return null;
+              const active = selectedYearTab === tab;
+              return (
+                <button
+                  key={tab}
+                  onClick={() => setSelectedYearTab(tab)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                    active
+                      ? 'border-[#1c3d6e] bg-[#1c3d6e] text-white shadow-sm'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50'
+                  }`}
+                >
+                  <span>{tab}</span>
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
+                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           <div className="grid gap-5 md:grid-cols-2">
-            {allTests.map((t) => {
+            {filteredTests.map((t) => {
               const diff10 = computePaperDifficulty10(t);
               const badgeColor =
                 t.category === 'Official PYQ'
                   ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                  : t.category === 'Internet & YT Marathon'
-                    ? 'bg-purple-100 text-purple-800 border-purple-200'
-                    : t.category === 'Custom Upload'
-                      ? 'bg-amber-100 text-amber-800 border-amber-200'
-                      : 'bg-blue-100 text-blue-800 border-blue-200';
+                  : t.category === 'Year-Wise PYQ Archive'
+                    ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                    : t.category === 'Internet & YT Marathon'
+                      ? 'bg-purple-100 text-purple-800 border-purple-200'
+                      : t.category === 'Custom Upload'
+                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                        : 'bg-blue-100 text-blue-800 border-blue-200';
 
               return (
                 <div
@@ -241,11 +366,17 @@ export function App() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
-                      <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeColor}`}
-                      >
-                        {t.category}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${badgeColor}`}
+                        >
+                          {t.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                          <Calendar className="h-3 w-3 text-blue-700" />
+                          {t.examYear}
+                        </span>
+                      </div>
                       <div className="flex items-center gap-2">
                         <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
                           <Gauge className="h-3.5 w-3.5 text-amber-600" />
@@ -408,7 +539,7 @@ export function App() {
         />
       )}
 
-      {showWelcomeModal && (
+      {showWelcomeModal && isGauriUser(currentUser) && (
         <GauriWelcomeModal onClose={() => setShowWelcomeModal(false)} />
       )}
     </div>

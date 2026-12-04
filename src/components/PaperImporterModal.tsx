@@ -79,6 +79,8 @@ export const PaperImporterModal: React.FC<Props> = ({ onClose, onImportTest }) =
         title: String(parsed.title),
         subtitle: `Custom Paper • ${questions.length} Questions`,
         category: 'Custom Upload',
+        examYear: String(parsed.examYear || 'Custom'),
+        yearGroup: 'Practice Sets',
         durationMinutes: Number(parsed.durationMinutes) || 120,
         positiveMarks: Number(parsed.positiveMarks) || 1,
         negativeMarks: Number(parsed.negativeMarks) ?? 0.25,

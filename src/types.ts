@@ -36,11 +36,27 @@ export interface ExamSectionMeta {
   questionCount: number;
 }
 
+export type YearGroup =
+  | '2025'
+  | '2024'
+  | '2023'
+  | '2020–2022'
+  | '2017–2019'
+  | '2014–2016'
+  | 'Practice Sets';
+
+export interface AuthUser {
+  username: string;
+  displayName: string;
+}
+
 export interface MockTest {
   id: string;
   title: string;
   subtitle: string;
-  category: 'Official PYQ' | 'TCS Practice Set' | 'Internet & YT Marathon' | 'Custom Upload';
+  category: 'Official PYQ' | 'Year-Wise PYQ Archive' | 'TCS Practice Set' | 'Internet & YT Marathon' | 'Custom Upload';
+  examYear: string;
+  yearGroup: YearGroup;
   examDate?: string;
   durationMinutes: number;
   positiveMarks: number;
