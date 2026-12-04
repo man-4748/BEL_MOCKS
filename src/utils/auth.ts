@@ -1,7 +1,9 @@
-import { AuthUser } from '../types';
+import { AccountActivitySummary, ActivityEvent, AuthUser, ExamResult } from '../types';
 
 const USERS_KEY = 'bel_mech_users_v1';
 const SESSION_KEY = 'bel_mech_session_v1';
+const ACTIVITY_LOG_KEY = 'bel_mech_activity_log_v1';
+const HISTORY_KEY_PREFIX = 'bel_mech_attempt_history_v1';
 
 interface StoredUser {
   username: string;
@@ -106,6 +108,11 @@ export async function loginWithCredentials(
     displayName: matched.displayName,
   };
   saveSession(authUser);
+  appendActivityEvent({
+    type: 'login',
+    username: authUser.username,
+    displayName: authUser.displayName,
+  });
   return { ok: true, user: authUser };
 }
 
@@ -143,5 +150,100 @@ export async function registerAccount(
 
   const authUser: AuthUser = { username, displayName };
   saveSession(authUser);
+  appendActivityEvent({
+    type: 'register',
+    username: authUser.username,
+    displayName: authUser.displayName,
+  });
   return { ok: true, user: authUser };
+}
+
+function appendActivityEvent(
+  event: Omit<ActivityEvent, 'id' | 'timestamp'>
+): void {
+  try {
+    const existing = getActivityLog();
+    const next: ActivityEvent = {
+      ...event,
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify([next, ...existing].slice(0, 200)));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+export function recordExamAttemptEvent(
+  user: AuthUser,
+  paperTitle: string,
+  examYear: string,
+  netScore: number,
+  maxMarks: number,
+  accuracyPct: number
+): void {
+  appendActivityEvent({
+    type: 'exam_submitted',
+    username: user.username,
+    displayName: user.displayName,
+    paperTitle,
+    examYear,
+    netScore,
+    maxMarks,
+    accuracyPct,
+  });
+}
+
+export function getActivityLog(): ActivityEvent[] {
+  try {
+    const raw = localStorage.getItem(ACTIVITY_LOG_KEY);
+    return raw ? (JSON.parse(raw) as ActivityEvent[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function clearActivityLog(): void {
+  localStorage.removeItem(ACTIVITY_LOG_KEY);
+}
+
+function readUserHistory(username: string): ExamResult[] {
+  try {
+    const key = `${HISTORY_KEY_PREFIX}_${username.trim().toLowerCase()}`;
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as ExamResult[];
+    if (username.trim().toLowerCase() === 'gauri') {
+      const legacy = localStorage.getItem(HISTORY_KEY_PREFIX);
+      return legacy ? (JSON.parse(legacy) as ExamResult[]) : [];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+export async function getAccountActivitySummaries(): Promise<AccountActivitySummary[]> {
+  const users = await ensureSeedUsers();
+  const events = getActivityLog();
+
+  // Strip passwordHash strictly; only return non-sensitive account & test metadata
+  return users.map((u) => {
+    const uname = u.username.toLowerCase();
+    const signIns = events.filter(
+      (e) => e.username.toLowerCase() === uname && (e.type === 'login' || e.type === 'register')
+    );
+    const history = readUserHistory(uname);
+    const bestScore =
+      history.length > 0 ? Math.max(...history.map((h) => h.netScore)) : null;
+
+    return {
+      username: u.username,
+      displayName: u.displayName,
+      createdAt: u.createdAt,
+      signInCount: signIns.length,
+      lastSignInAt: signIns.length > 0 ? signIns[0].timestamp : null,
+      attemptsCount: history.length,
+      bestScore,
+    };
+  });
 }

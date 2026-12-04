@@ -50,6 +50,31 @@ export interface AuthUser {
   displayName: string;
 }
 
+export type ActivityEventType = 'login' | 'register' | 'exam_submitted';
+
+export interface ActivityEvent {
+  id: string;
+  type: ActivityEventType;
+  username: string;
+  displayName: string;
+  timestamp: string;
+  paperTitle?: string;
+  examYear?: string;
+  netScore?: number;
+  maxMarks?: number;
+  accuracyPct?: number;
+}
+
+export interface AccountActivitySummary {
+  username: string;
+  displayName: string;
+  createdAt: string;
+  signInCount: number;
+  lastSignInAt: string | null;
+  attemptsCount: number;
+  bestScore: number | null;
+}
+
 export interface MockTest {
   id: string;
   title: string;

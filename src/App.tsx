@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   Award,
   BookOpen,
   Calendar,
@@ -15,6 +16,7 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
+import { ActivityDashboard } from './components/ActivityDashboard';
 import { AuthScreen } from './components/AuthScreen';
 import { ExamSimulator } from './components/ExamSimulator';
 import { GauriWelcomeModal } from './components/GauriWelcomeModal';
@@ -23,7 +25,18 @@ import { QuestionBankViewer } from './components/QuestionBankViewer';
 import { ResultDashboard } from './components/ResultDashboard';
 import { BUILTIN_TESTS } from './data/tests';
 import { AuthUser, ExamResult, MockTest, QuestionResponseState, YearGroup } from './types';
-import { getSavedSession, isGauriUser, saveSession } from './utils/auth';
+import {
+  getSavedSession,
+  isGauriUser,
+  recordExamAttemptEvent,
+  saveSession,
+} from './utils/auth';
+
+function checkActivityUrl(): boolean {
+  if (typeof window === 'undefined') return false;
+  const params = new URLSearchParams(window.location.search);
+  return params.get('view') === 'activity' || window.location.hash === '#activity';
+}
 import { computePaperDifficulty10, evaluateExam } from './utils/examAnalytics';
 import { prepareTestForExam } from './utils/paperShuffle';
 
@@ -94,7 +107,33 @@ export function App() {
   const [showWelcomeModal, setShowWelcomeModal] = useState<boolean>(() =>
     isGauriUser(getSavedSession())
   );
+  const [isActivityView, setIsActivityView] = useState<boolean>(() => checkActivityUrl());
   const [view, setView] = useState<ViewMode>({ type: 'home' });
+
+  useEffect(() => {
+    const syncUrl = () => setIsActivityView(checkActivityUrl());
+    window.addEventListener('popstate', syncUrl);
+    window.addEventListener('hashchange', syncUrl);
+    return () => {
+      window.removeEventListener('popstate', syncUrl);
+      window.removeEventListener('hashchange', syncUrl);
+    };
+  }, []);
+
+  const openActivityView = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('view', 'activity');
+    window.history.pushState({}, '', url.toString());
+    setIsActivityView(true);
+  };
+
+  const closeActivityView = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('view');
+    if (url.hash === '#activity') url.hash = '';
+    window.history.pushState({}, '', url.toString());
+    setIsActivityView(false);
+  };
 
   useEffect(() => {
     localStorage.setItem(STORAGE_CANDIDATE, candidateName);
@@ -159,6 +198,16 @@ export function App() {
   ) => {
     const res = evaluateExam(test, responses, timeUsedSeconds);
     setHistory((prev) => [res, ...prev].slice(0, 25));
+    if (currentUser) {
+      recordExamAttemptEvent(
+        currentUser,
+        test.title,
+        test.examYear,
+        res.netScore,
+        res.maxScore,
+        res.accuracyPct
+      );
+    }
     setView({ type: 'result', test, result: res });
   };
 
@@ -169,6 +218,10 @@ export function App() {
   const deleteCustomTest = (id: string) => {
     setCustomTests((prev) => prev.filter((t) => t.id !== id));
   };
+
+  if (isActivityView) {
+    return <ActivityDashboard onBackToPortal={closeActivityView} />;
+  }
 
   if (!currentUser) {
     return <AuthScreen onAuthenticated={handleAuthenticated} />;
@@ -249,6 +302,15 @@ export function App() {
             >
               <FilePlus2 className="h-4 w-4" />
               Push New Paper
+            </button>
+
+            <button
+              onClick={openActivityView}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"
+              title="View sign-in activity & mock test progress"
+            >
+              <Activity className="h-3.5 w-3.5 text-sky-200" />
+              Activity Log
             </button>
 
             <button
