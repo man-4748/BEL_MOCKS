@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, LogIn, ShieldCheck, User, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, User, UserPlus } from 'lucide-react';
 import { AuthUser } from '../types';
 import { loginWithCredentials, registerAccount } from '../utils/auth';
 
@@ -94,7 +94,7 @@ export const AuthScreen: React.FC<Props> = ({ onAuthenticated }) => {
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Enter username (e.g. gauri)"
+                placeholder="Enter username"
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pl-9 pr-3 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
               />
             </div>
@@ -109,7 +109,7 @@ export const AuthScreen: React.FC<Props> = ({ onAuthenticated }) => {
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="e.g. Gauri Sharma"
+                placeholder="Enter your full name"
                 className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-none"
               />
             </div>
@@ -151,24 +151,6 @@ export const AuthScreen: React.FC<Props> = ({ onAuthenticated }) => {
             {mode === 'login' ? <LogIn className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In to Exam Portal' : 'Register & Enter'}
           </button>
-
-          <div className="rounded-xl border border-blue-100 bg-blue-50/70 p-3 text-[11px] text-slate-600 space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-blue-900">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              Quick Access Accounts
-            </div>
-            <div>
-              • Username: <code className="font-bold text-slate-800">gauri</code> | Password:{' '}
-              <code className="font-bold text-slate-800">gauri123</code>
-            </div>
-            <div>
-              • Username: <code className="font-bold text-slate-800">aspirant</code> | Password:{' '}
-              <code className="font-bold text-slate-800">bel2026</code>
-            </div>
-            <div className="text-[10px] text-slate-500 pt-0.5">
-              Or switch to <strong>Create Account</strong> to register any custom username.
-            </div>
-          </div>
         </form>
       </div>
     </div>
